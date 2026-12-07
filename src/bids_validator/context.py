@@ -621,6 +621,7 @@ DISPATCHER = {
     'channels': Channels,
     'coordsystem': Coordsystem,
     'coordsystems': Coordsystems,
+    'electrodes': Electrodes,
     'events': Events,
     'm0scan': M0Scan,
     'magnitude': Magnitude,
