@@ -429,14 +429,14 @@ class Aslcontext(Association, _TSVMixin):
     """Parses a BIDS ``*_aslcontext.tsv`` file for validation context extraction."""
 
     @property
-    def volume_type(self) -> list[str]:
+    def volume_type(self) -> list[str] | None:
         """Contents of the volume_type column."""
-        return self.content.volume_type
+        return self.content.get("volume_type")
 
     @property
     def n_rows(self) -> int:
         """Number of rows in aslcontext.tsv."""
-        return len(self.volume_type)
+        return len(self.volume_type) if self.volume_type else 0
 
     def to_context(self) -> ctx.Aslcontext:
         """Build the validation context representation for this association."""
@@ -491,17 +491,17 @@ class Channels(Association, _TSVMixin):
     @property
     def sampling_frequency(self):
         """Contents of the sampling_frequency column."""
-        return self.content.sampling_frequency
+        return self.content.get('sampling_frequency')
 
     @property
     def short_channel(self):
         """Contents of the short_channel column."""
-        return self.content.short_channel
+        return self.content.get('short_channel')
 
     @property
     def type(self):
         """Contents of the type column."""
-        return self.content.type
+        return self.content.get('type')
 
     def to_context(self) -> ctx.Channels:
         """Build the validation context representation for this association."""
@@ -567,9 +567,9 @@ class Events(Association, _TSVMixin, _SidecarMixin):
     """Parses a BIDS ``*_events.tsv`` file and sidecar for validation context extraction."""
 
     @property
-    def onset(self):
+    def onset(self) -> list[str] | None:
         """Contents of the onset column."""
-        return self.content.onset
+        return self.content.get("onset")
 
     def to_context(self) -> ctx.Events:
         """Build the validation context representation for this association."""
