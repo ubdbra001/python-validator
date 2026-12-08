@@ -378,8 +378,11 @@ def _walk_back(
 @cache
 def load_bvecbval(file: FileTree) -> list[list[float]]:
     """Load contents of a bvec or bval file."""
-    with file.path_obj.open() as fobj:
-        return [[float(num) for num in line.split()] for line in fobj if line.strip()]
+    try:
+        with file.path_obj.open(encoding='utf-8') as fobj:
+            return [[float(num) for num in line.split()] for line in fobj if line.strip()]
+    except (OSError, ValueError):
+        return []
 
 
 @attrs.define
@@ -394,7 +397,7 @@ class _BValBVecLoader(Association):
     @property
     def n_cols(self):
         """Number of columns in bval/bvec file."""
-        return len(self.content[0])
+        return len(self.content[0]) if self.content else 0
 
     @property
     def n_rows(self):
@@ -451,7 +454,7 @@ class BVal(_BValBVecLoader):
     @property
     def values(self) -> list[float]:
         """B-values contained in bval file."""
-        return self.content[0]
+        return self.content[0] if self.content else []
 
 
 @attrs.define
