@@ -7,6 +7,7 @@ import itertools
 import struct
 from collections.abc import Iterable
 from functools import cache
+from typing import Any
 
 import attrs
 import nibabel as nb
@@ -392,7 +393,7 @@ class _SidecarMixin:
     _file: FileTree
 
     @property
-    def sidecar(self):
+    def sidecar(self) -> dict[str, Any]:
         return load_sidecar(self._file)
 
 
@@ -403,7 +404,7 @@ class _TSVMixin:
     _file: FileTree
 
     @property
-    def content(self):
+    def content(self) -> Namespace:
         return load_tsv(self._file)
 
 
@@ -428,16 +429,16 @@ class BVec(Association):
 
     content: list[list[float]] = attrs.field(init=False)
 
-    def __attrs_post_init__(self):
+    def __attrs_post_init__(self) -> None:
         self.content = load_bvecbval(self._file)
 
     @property
-    def n_cols(self):
+    def n_cols(self) -> int:
         """Number of columns in bval/bvec file."""
         return len(self.content[0]) if self.content else 0
 
     @property
-    def n_rows(self):
+    def n_rows(self) -> int:
         """Number of rows in bval/bvec file."""
         return len(self.content)
 
