@@ -385,26 +385,6 @@ def load_bvecbval(file: FileTree) -> list[list[float]]:
         return []
 
 
-@attrs.define
-class _BValBVecLoader(Association):
-    """Generic loader class for BVal and BVec files."""
-
-    content: list[list[float]] = attrs.field(init=False)
-
-    def __attrs_post_init__(self):
-        self.content = load_bvecbval(self._file)
-
-    @property
-    def n_cols(self):
-        """Number of columns in bval/bvec file."""
-        return len(self.content[0]) if self.content else 0
-
-    @property
-    def n_rows(self):
-        """Number of rows in bval/bvec file."""
-        return len(self.content)
-
-
 class _SidecarMixin:
     """Generic loader for sidecar files."""
 
@@ -443,12 +423,27 @@ class Aslcontext(Association, _TSVMixin):
 
 
 @attrs.define
-class BVec(_BValBVecLoader):
+class BVec(Association):
     """Parses a BIDS ``*.bvec`` file for validation context extraction."""
+
+    content: list[list[float]] = attrs.field(init=False)
+
+    def __attrs_post_init__(self):
+        self.content = load_bvecbval(self._file)
+
+    @property
+    def n_cols(self):
+        """Number of columns in bval/bvec file."""
+        return len(self.content[0]) if self.content else 0
+
+    @property
+    def n_rows(self):
+        """Number of rows in bval/bvec file."""
+        return len(self.content)
 
 
 @attrs.define
-class BVal(_BValBVecLoader):
+class BVal(BVec):
     """Parses a BIDS ``*.bval`` file for validation context extraction."""
 
     @property
