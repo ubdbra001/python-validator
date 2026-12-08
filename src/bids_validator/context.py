@@ -536,7 +536,7 @@ TARGET_MAP = {
 }
 
 
-def get_associations(association_vals, file_context: Context) -> FileTree | list[FileTree] | None:
+def find_association_files(association_vals, file_context: Context) -> FileTree | list[FileTree] | None:
     """Find associated BIDS files matching selector rules via directory inheritance walk-back."""
     selector_targets = {
         func_key: val
@@ -545,12 +545,9 @@ def get_associations(association_vals, file_context: Context) -> FileTree | list
     }
 
     if all(el.interpret(rule, context=file_context) for rule in association_vals.selectors):
-        res = list(walk_back(file_context.file, association_vals.inherit, **selector_targets))
-        if len(res) == 1:
-            return res[0]
-        elif len(res) > 1:
-            return [r[0] for r in res if r]
+        return next(walk_back(file_context.file, association_vals.inherit, **selector_targets), None)
 
+    return None
 
 @attrs.define
 class FileParts:
