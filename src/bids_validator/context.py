@@ -648,16 +648,24 @@ class Context:
         """Length of the current file in bytes."""
         return self.file.path_obj.stat().st_size
 
-    @property
+    @cached_property
     def associations(self) -> ctx.Associations:
         """Associated files, indexed by suffix, selected according to the inheritance principle."""
         associations = {}
 
         for key, vals in self.schema.meta.associations.items():
-            a_file = get_associations(vals, self)
+            a_file =find_association_files(vals, self)
 
-            if a_file:
+            try:
+                if not a_file:
+                    continue
+                # When the target names entities, walk_back gives the candidates of one
+                # level as a list: 'coordsystems' takes them all, the others the first.
+                if isinstance(a_file, list) and key != "coordsystems":
+                    a_file = a_file[0]
                 associations[key] = DISPATCHER[key](a_file)
+            except (ValidationError, OSError, ValueError, IndexError):
+                continue
 
         return ctx.Associations(**associations)
 
