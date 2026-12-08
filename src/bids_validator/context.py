@@ -414,7 +414,7 @@ class Aslcontext(Association, _TSVMixin):
     @property
     def volume_type(self) -> list[str] | None:
         """Contents of the volume_type column."""
-        return self.content.get("volume_type")
+        return self.content.get('volume_type')
 
     @property
     def n_rows(self) -> int:
@@ -502,12 +502,13 @@ class Events(Association, _TSVMixin, _SidecarMixin):
     @property
     def onset(self) -> list[str] | None:
         """Contents of the onset column."""
-        return self.content.get("onset")
+        return self.content.get('onset')
 
 
 @attrs.define
 class Physio(Association, _SidecarMixin):
     """Parses a BIDS ``*_physio.tsv.gz`` sidecar for validation context extraction."""
+
 
 # Specifies which class to use to evaluate a particular association type
 DISPATCHER = {
@@ -534,7 +535,9 @@ TARGET_MAP = {
 }
 
 
-def find_association_files(association_vals, file_context: Context) -> FileTree | list[FileTree] | None:
+def find_association_files(
+    association_vals, file_context: Context
+) -> FileTree | list[FileTree] | None:
     """Find associated BIDS files matching selector rules via directory inheritance walk-back."""
     selector_targets = {
         func_key: val
@@ -543,9 +546,12 @@ def find_association_files(association_vals, file_context: Context) -> FileTree 
     }
 
     if all(el.interpret(rule, context=file_context) for rule in association_vals.selectors):
-        return next(walk_back(file_context.file, association_vals.inherit, **selector_targets), None)
+        return next(
+            walk_back(file_context.file, association_vals.inherit, **selector_targets), None
+        )
 
     return None
+
 
 @attrs.define
 class FileParts:
@@ -652,14 +658,14 @@ class Context:
         associations = {}
 
         for key, vals in self.schema.meta.associations.items():
-            a_file =find_association_files(vals, self)
+            a_file = find_association_files(vals, self)
 
             try:
                 if not a_file:
                     continue
                 # When the target names entities, walk_back gives the candidates of one
                 # level as a list: 'coordsystems' takes them all, the others the first.
-                if isinstance(a_file, list) and key != "coordsystems":
+                if isinstance(a_file, list) and key != 'coordsystems':
                     a_file = a_file[0]
                 associations[key] = DISPATCHER[key](a_file)
             except (ValidationError, OSError, ValueError, IndexError):
