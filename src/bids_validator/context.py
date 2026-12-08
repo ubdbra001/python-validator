@@ -438,21 +438,10 @@ class Aslcontext(Association, _TSVMixin):
         """Number of rows in aslcontext.tsv."""
         return len(self.volume_type) if self.volume_type else 0
 
-    def to_context(self) -> ctx.Aslcontext:
-        """Build the validation context representation for this association."""
-        return ctx.Aslcontext(path=self.path, n_rows=self.n_rows, volume_type=self.volume_type)
 
 @attrs.define
 class BVec(_BValBVecLoader):
     """Parses a BIDS ``*.bvec`` file for validation context extraction."""
-
-    def to_context(self) -> ctx.Bvec:
-        """Build the validation context representation for this association."""
-        return ctx.Bvec(
-            path=self.path,
-            n_cols=self.n_cols,
-            n_rows=self.n_rows,
-        )
 
 
 @attrs.define
@@ -463,15 +452,6 @@ class BVal(_BValBVecLoader):
     def values(self) -> list[float]:
         """B-values contained in bval file."""
         return self.content[0]
-
-    def to_context(self) -> ctx.Bval:
-        """Build the validation context representation for this association."""
-        return ctx.Bval(
-            path=self.path,
-            n_cols=self.n_cols,
-            n_rows=self.n_rows,
-            values=self.values,
-        )
 
 
 @attrs.define
@@ -493,14 +473,6 @@ class Channels(Association, _TSVMixin):
         """Contents of the type column."""
         return self.content.get('type')
 
-    def to_context(self) -> ctx.Channels:
-        """Build the validation context representation for this association."""
-        return ctx.Channels(
-            path=self.path,
-            sampling_frequency=self.sampling_frequency,
-            short_channel=self.short_channel,
-            type=self.type,
-        )
 
 @attrs.define
 class Coordsystems:
@@ -524,13 +496,6 @@ class Coordsystems:
             if parent := sidecar.get('ParentCoordinateSystem'):
                 self.parent_coordinate_systems.append(parent)
 
-    def to_context(self) -> ctx.Coordsystems:
-        """Build the validation context representation for this association."""
-        return ctx.Coordsystems(
-            paths=self.paths,
-            spaces=self.spaces,
-            ParentCoordinateSystems=self.parent_coordinate_systems,
-        )
 
 @attrs.define
 class Events(Association, _TSVMixin, _SidecarMixin):
@@ -541,18 +506,10 @@ class Events(Association, _TSVMixin, _SidecarMixin):
         """Contents of the onset column."""
         return self.content.get("onset")
 
-    def to_context(self) -> ctx.Events:
-        """Build the validation context representation for this association."""
-        return ctx.Events(path=self.path, onset=self.onset, sidecar=self.sidecar)
 
 @attrs.define
 class Physio(Association, _SidecarMixin):
     """Parses a BIDS ``*_physio.tsv.gz`` sidecar for validation context extraction."""
-
-    def to_context(self) -> ctx.Physio:
-        """Build the validation context representation for this association."""
-        return ctx.Physio(path=self.path, sidecar=self.sidecar)
-
 
 # Specifies which class to use to evaluate a particular association type
 DISPATCHER = {
@@ -703,7 +660,7 @@ class Context:
             a_file = get_associations(vals, self)
 
             if a_file:
-                associations[key] = DISPATCHER[key](a_file).to_context()
+                associations[key] = DISPATCHER[key](a_file)
 
         return ctx.Associations(**associations)
 
