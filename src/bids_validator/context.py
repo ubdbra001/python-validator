@@ -482,7 +482,7 @@ class Coordsystems:
 
     paths: list[str] = attrs.field(init=False, factory=list)
     spaces: list[str] = attrs.field(init=False, factory=list)
-    parent_coordinate_systems: list[str] = attrs.field(init=False, factory=list)
+    ParentCoordinateSystems: list[str] = attrs.field(init=False, factory=list)
 
     def __attrs_post_init__(self) -> None:
         for file in self._files:
@@ -494,7 +494,7 @@ class Coordsystems:
 
             sidecar = load_sidecar(file)
             if parent := sidecar.get('ParentCoordinateSystem'):
-                self.parent_coordinate_systems.append(parent)
+                self.ParentCoordinateSystems.append(parent)
 
 
 @attrs.define
