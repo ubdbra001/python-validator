@@ -442,16 +442,6 @@ class Aslcontext(Association, _TSVMixin):
         """Build the validation context representation for this association."""
         return ctx.Aslcontext(path=self.path, n_rows=self.n_rows, volume_type=self.volume_type)
 
-
-@attrs.define
-class AtlasDescription(Association):
-    """Extracts the path of a BIDS ``atlas_description.json`` file for validation context."""
-
-    def to_context(self) -> ctx.AtlasDescription:
-        """Build the validation context representation for this association."""
-        return ctx.AtlasDescription(path=self.path)
-
-
 @attrs.define
 class BVec(_BValBVecLoader):
     """Parses a BIDS ``*.bvec`` file for validation context extraction."""
@@ -512,16 +502,6 @@ class Channels(Association, _TSVMixin):
             type=self.type,
         )
 
-
-@attrs.define
-class Coordsystem(Association):
-    """Extracts the path of a BIDS ``*_coordsystem.json`` file for validation context."""
-
-    def to_context(self) -> ctx.Coordsystem:
-        """Build the validation context representation for this association."""
-        return ctx.Coordsystem(path=self.path)
-
-
 @attrs.define
 class Coordsystems:
     """Aggregates BIDS ``*_coordsystem.json`` files for EMG validation context extraction."""
@@ -552,16 +532,6 @@ class Coordsystems:
             ParentCoordinateSystems=self.parent_coordinate_systems,
         )
 
-
-@attrs.define
-class Electrodes(Association):
-    """Extracts the path of a BIDS ``*_electrodes.tsv`` file for validation context."""
-
-    def to_context(self) -> ctx.Electrodes:
-        """Build the validation context representation for this association."""
-        return ctx.Electrodes(path=self.path)
-
-
 @attrs.define
 class Events(Association, _TSVMixin, _SidecarMixin):
     """Parses a BIDS ``*_events.tsv`` file and sidecar for validation context extraction."""
@@ -575,34 +545,6 @@ class Events(Association, _TSVMixin, _SidecarMixin):
         """Build the validation context representation for this association."""
         return ctx.Events(path=self.path, onset=self.onset, sidecar=self.sidecar)
 
-
-@attrs.define
-class M0Scan(Association):
-    """Extracts the path of a BIDS ``*_m0scan.nii[.gz]`` file for validation context."""
-
-    def to_context(self) -> ctx.M0scan:
-        """Build the validation context representation for this association."""
-        return ctx.M0scan(path=self.path)
-
-
-@attrs.define
-class Magnitude(Association):
-    """Extracts the path of a BIDS ``*_magnitude.nii[.gz]`` file for validation context."""
-
-    def to_context(self) -> ctx.Magnitude:
-        """Build the validation context representation for this association."""
-        return ctx.Magnitude(path=self.path)
-
-
-@attrs.define
-class Magnitude1(Association):
-    """Extracts the path of a BIDS ``*_magnitude1.nii[.gz]`` file for validation context."""
-
-    def to_context(self) -> ctx.Magnitude1:
-        """Build the validation context representation for this association."""
-        return ctx.Magnitude1(path=self.path)
-
-
 @attrs.define
 class Physio(Association, _SidecarMixin):
     """Parses a BIDS ``*_physio.tsv.gz`` sidecar for validation context extraction."""
@@ -615,17 +557,17 @@ class Physio(Association, _SidecarMixin):
 # Specifies which class to use to evaluate a particular association type
 DISPATCHER = {
     'aslcontext': Aslcontext,
-    'atlas_description': AtlasDescription,
+    'atlas_description': Association,
     'bval': BVal,
     'bvec': BVec,
     'channels': Channels,
-    'coordsystem': Coordsystem,
+    'coordsystem': Association,
     'coordsystems': Coordsystems,
-    'electrodes': Electrodes,
+    'electrodes': Association,
     'events': Events,
-    'm0scan': M0Scan,
-    'magnitude': Magnitude,
-    'magnitude1': Magnitude1,
+    'm0scan': Association,
+    'magnitude': Association,
+    'magnitude1': Association,
     'physio': Physio,
 }
 
