@@ -328,7 +328,7 @@ def walk_back(
     target_extensions: tuple[str, ...] = ('.json',),
     target_suffix: str | None = None,
     target_entities: tuple[str, ...] = (),
-) -> Generator[FileTree] | Generator[list[FileTree]]:
+) -> Generator[FileTree | list[FileTree]]:
     """Walk up the file tree to find associated files."""
     for file_group in _walk_back(
         source, inherit, target_extensions, target_suffix, target_entities
