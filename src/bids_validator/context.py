@@ -458,17 +458,17 @@ class Channels(Association, _TSVMixin):
     """Parses a BIDS ``*_channels.tsv`` file for validation context extraction."""
 
     @property
-    def sampling_frequency(self):
+    def sampling_frequency(self) -> list[str] | None:
         """Contents of the sampling_frequency column."""
         return self.content.get('sampling_frequency')
 
     @property
-    def short_channel(self):
+    def short_channel(self) -> list[str] | None:
         """Contents of the short_channel column."""
         return self.content.get('short_channel')
 
     @property
-    def type(self):
+    def type(self) -> list[str] | None:
         """Contents of the type column."""
         return self.content.get('type')
 
