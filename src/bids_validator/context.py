@@ -537,7 +537,7 @@ TARGET_MAP = {
 
 
 def find_association_files(
-    association_vals, file_context: Context
+    association_vals: Namespace, file_context: Context
 ) -> FileTree | list[FileTree] | None:
     """Find associated BIDS files matching selector rules via directory inheritance walk-back."""
     selector_targets = {
